@@ -72,7 +72,7 @@ Build the mod, then drop the resulting jar into the server's `mods` folder:
 
 ```bash
 ./gradlew build          # compile, test and remap
-# -> build/libs/playtimelimiter-1.0.0.jar
+# -> build/libs/playtimelimiter-0.2.0.jar
 ```
 
 Run a development server with the mod already loaded, which is the realistic way to check behaviour end to end:
