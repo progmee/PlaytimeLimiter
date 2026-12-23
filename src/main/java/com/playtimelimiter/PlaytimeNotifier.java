@@ -24,10 +24,13 @@ public class PlaytimeNotifier {
      * @param maxTimeSeconds Total session limit in seconds
      */
     public static void displayNotification(ServerPlayerEntity player, int timeSeconds, int maxTimeSeconds) {
-        String timeFormatted = formatTime(timeSeconds);
+        String timeFormatted = TimeFormat.format(timeSeconds);
 
-        // Calculate remaining time percentage for dynamic color scaling
-        double percentage = maxTimeSeconds > 0 ? (double) timeSeconds / maxTimeSeconds : 1.0;
+        // Calculate remaining time percentage for dynamic color scaling, clamped to 0..1 so an
+        // out-of-range remainder can never fall through the colour thresholds below
+        double percentage = maxTimeSeconds > 0
+            ? Math.clamp((double) timeSeconds / maxTimeSeconds, 0.0, 1.0)
+            : 1.0;
 
         // Determine action bar color based on remaining time percentage:
         // > 50% -> Green, > 10% -> Yellow, <= 10% -> Red
@@ -69,30 +72,5 @@ public class PlaytimeNotifier {
                 .styled(style -> style.withColor(Formatting.DARK_RED).withBold(true));
             player.networkHandler.sendPacket(new TitleS2CPacket(timeIsUpText));
         }
-    }
-
-    /**
-     * Formats seconds into HH:MM:SS or MM:SS depending on the duration.
-     * 
-     * @param timeSeconds Remaining time in seconds
-     * @return Formatted time string
-     */
-    private static String formatTime(int timeSeconds) {
-        // Prevent negative values
-        if (timeSeconds < 0) timeSeconds = 0;
-
-        int hours = timeSeconds / 3600;
-        int minutes = (timeSeconds % 3600) / 60;
-        int seconds = timeSeconds % 60;
-
-        // Default format for under an hour (MM:SS)
-        String timeFormatted = String.format("%02d:%02d", minutes, seconds);
-        
-        // Switch to H:MM:SS format if time exceeds 1 hour
-        if (hours > 0) {
-            timeFormatted = String.format("%d:%02d:%02d", hours, minutes, seconds); 
-        }
-
-        return timeFormatted;
     }
 }
