@@ -10,8 +10,17 @@ base {
     archivesName = project.archives_base_name
 }
 
+sourceSets {
+    // Tests live in src/tests, not Gradle's default src/test.
+    test {
+        java.srcDirs = ['src/tests/java']
+        resources.srcDirs = ['src/tests/resources']
+    }
+}
+
 repositories {
-    // Add repositories to retrieve artifacts from in here.
+    // Loom adds the Fabric and Mojang repositories itself; this one serves the test dependencies.
+    mavenCentral()
 }
 
 dependencies {
@@ -19,6 +28,21 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Unit tests only cover the Minecraft-free classes, so they declare their own dependencies
+    // instead of relying on whatever Loom happens to put on the test classpath.
+    testImplementation platform("org.junit:junit-bom:${project.junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation "com.google.code.gson:gson:${project.gson_version}"
+}
+
+test {
+    useJUnitPlatform()
+
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
 }
 
 processResources {
